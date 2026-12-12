@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facundo's Hot 20 Chart
  * Description: Interactive booklet + YouTube audio player shortcodes ([hot20_chart] and [hot20_track]) for Facundo's Hot 20.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: Facundo Pignanelli
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HOT20_CHART_VERSION', '2.1.1' );
+define( 'HOT20_CHART_VERSION', '2.2.0' );
 
 /**
  * Collect track data while rendering nested [hot20_track] shortcodes.
@@ -440,6 +440,17 @@ function hot20_highlights_shortcode( $atts, $content = null ) {
 		$sub_html = $it['sub'] !== ''
 			? '<div class="hot20-hl-sub">' . esc_html( $it['sub'] ) . '</div>'
 			: '';
+		$diff_html = '';
+		if ( $it['diff'] !== '' ) {
+			$arrow_svg = strtolower( $it['dir'] ) === 'up'
+				? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20V6.83l-4.59 4.58L6 10l6-6 6 6-1.41 1.41L13 6.83V20h-1z"/></svg>'
+				: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4v13.17l4.59-4.58L18 14l-6 6-6-6 1.41-1.41L11 17.17V4h1z"/></svg>';
+			$diff_html = sprintf(
+				'<div class="hot20-hl-diff">%s<span>%s</span></div>',
+				$arrow_svg,
+				esc_html( $it['diff'] )
+			);
+		}
 		$cards_html .= sprintf(
 			'<div class="hot20-hl-card">
 				%s
@@ -447,13 +458,15 @@ function hot20_highlights_shortcode( $atts, $content = null ) {
 					<div class="hot20-hl-label">%s<span>%s</span></div>
 					<div class="hot20-hl-value">%s</div>
 					%s
+					%s
 				</div>
 			</div>',
 			$img_html,
 			hot20_highlight_svg( $it['icon'] ),
 			esc_html( $it['label'] ),
 			esc_html( $it['value'] ),
-			$sub_html
+			$sub_html,
+			$diff_html
 		);
 	}
 
@@ -490,7 +503,7 @@ function hot20_highlights_shortcode( $atts, $content = null ) {
 add_shortcode( 'hot20_highlights', 'hot20_highlights_shortcode' );
 
 /**
- * [hot20_highlight label="Top Single" value="..." sub="..." image="..." icon="single"]
+ * [hot20_highlight label="Top Single" value="..." sub="..." image="..." diff="..." dir="down" icon="single"]
  */
 function hot20_highlight_shortcode( $atts ) {
 	$atts = shortcode_atts(
@@ -500,6 +513,8 @@ function hot20_highlight_shortcode( $atts ) {
 			'sub'     => '',
 			'image'   => '',
 			'artwork' => '',
+			'diff'    => '',
+			'dir'     => 'down',
 			'icon'    => 'star',
 		),
 		$atts,
@@ -514,6 +529,8 @@ function hot20_highlight_shortcode( $atts ) {
 			'value' => trim( $atts['value'] ),
 			'sub'   => trim( $atts['sub'] ),
 			'image' => $img,
+			'diff'  => trim( $atts['diff'] ),
+			'dir'   => trim( $atts['dir'] ),
 			'icon'  => trim( $atts['icon'] ),
 		);
 	}
