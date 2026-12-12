@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facundo's Hot 20 Chart
  * Description: Interactive booklet + YouTube audio player shortcodes ([hot20_chart] and [hot20_track]) for Facundo's Hot 20.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Facundo Pignanelli
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HOT20_CHART_VERSION', '2.0.0' );
+define( 'HOT20_CHART_VERSION', '2.0.1' );
 
 /**
  * Collect track data while rendering nested [hot20_track] shortcodes.
