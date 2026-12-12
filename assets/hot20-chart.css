@@ -65,6 +65,13 @@
   color: var(--hot20-secondary);
 }
 
+.hot20-album {
+  margin: 0.1rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--wp--preset--color--contrast, #000000) 68%, transparent);
+}
+
 .hot20-media-slot {
   width: 100%;
 }
@@ -112,20 +119,24 @@
 .hot20-media-info {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   flex: 1;
   min-width: 0;
+  text-align: left;
 }
 
 .hot20-media-info strong {
   font-size: 0.95rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: break-word;
 }
 
 .hot20-media-info span {
   font-size: 0.8rem;
+  line-height: 1.3;
   color: #b3b3b3;
+  text-align: left;
 }
 
 .hot20-play-pill {
@@ -181,5 +192,23 @@
     text-align: left;
     font-size: 1.5rem;
     padding-top: 0;
+  }
+
+  .hot20-media-facade {
+    gap: 0.65rem;
+    padding: 0.45rem 0.65rem 0.45rem 0.45rem;
+  }
+
+  .hot20-yt-thumb {
+    width: 68px;
+  }
+
+  .hot20-media-info strong {
+    font-size: 0.88rem;
+  }
+
+  .hot20-play-pill {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
   }
 }
