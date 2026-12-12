@@ -55,10 +55,10 @@ function hot20_chart_shortcode( $atts, $content = null ) {
 	$year = preg_replace( '/[^0-9]/', '', $atts['year'] );
 	$main = $atts['main'] !== ''
 		? $atts['main']
-		: 'var(--wp--preset--color--custom-hot-' . $year . '-main, #d24404)';
+		: 'var(--wp--preset--color--custom-hot-' . $year . '-main, var(--wp--preset--color--custom-color-1, #d24404))';
 	$secondary = $atts['secondary'] !== ''
 		? $atts['secondary']
-		: 'var(--wp--preset--color--custom-hot-' . $year . '-secondary, #edb719)';
+		: 'var(--wp--preset--color--custom-hot-' . $year . '-secondary, var(--wp--preset--color--custom-color-2, #edb719))';
 
 	$style = sprintf(
 		'--hot20-main: %s; --hot20-secondary: %s;',
