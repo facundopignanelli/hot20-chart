@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facundo's Hot 20 Chart
  * Description: Interactive booklet + YouTube audio player shortcodes ([hot20_chart] and [hot20_track]) for Facundo's Hot 20.
- * Version: 2.1.0
+ * Version: 2.1.1
  * Author: Facundo Pignanelli
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HOT20_CHART_VERSION', '2.1.0' );
+define( 'HOT20_CHART_VERSION', '2.1.1' );
 
 /**
  * Collect track data while rendering nested [hot20_track] shortcodes.
@@ -434,15 +434,22 @@ function hot20_highlights_shortcode( $atts, $content = null ) {
 
 	$cards_html = '';
 	foreach ( $items as $it ) {
+		$img_html = $it['image'] !== ''
+			? sprintf( '<img class="hot20-hl-img" src="%s" alt="%s" loading="lazy" decoding="async" />', esc_url( $it['image'] ), esc_attr( $it['value'] ) )
+			: '';
 		$sub_html = $it['sub'] !== ''
 			? '<div class="hot20-hl-sub">' . esc_html( $it['sub'] ) . '</div>'
 			: '';
 		$cards_html .= sprintf(
 			'<div class="hot20-hl-card">
-				<div class="hot20-hl-label">%s<span>%s</span></div>
-				<div class="hot20-hl-value">%s</div>
 				%s
+				<div class="hot20-hl-body">
+					<div class="hot20-hl-label">%s<span>%s</span></div>
+					<div class="hot20-hl-value">%s</div>
+					%s
+				</div>
 			</div>',
+			$img_html,
 			hot20_highlight_svg( $it['icon'] ),
 			esc_html( $it['label'] ),
 			esc_html( $it['value'] ),
@@ -483,25 +490,30 @@ function hot20_highlights_shortcode( $atts, $content = null ) {
 add_shortcode( 'hot20_highlights', 'hot20_highlights_shortcode' );
 
 /**
- * [hot20_highlight label="Top Single" value="..." sub="..." icon="single"]
+ * [hot20_highlight label="Top Single" value="..." sub="..." image="..." icon="single"]
  */
 function hot20_highlight_shortcode( $atts ) {
 	$atts = shortcode_atts(
 		array(
-			'label' => '',
-			'value' => '',
-			'sub'   => '',
-			'icon'  => 'star',
+			'label'   => '',
+			'value'   => '',
+			'sub'     => '',
+			'image'   => '',
+			'artwork' => '',
+			'icon'    => 'star',
 		),
 		$atts,
 		'hot20_highlight'
 	);
+
+	$img = trim( $atts['image'] ) !== '' ? trim( $atts['image'] ) : trim( $atts['artwork'] );
 
 	if ( is_array( $GLOBALS['hot20_collecting_highlights'] ) ) {
 		$GLOBALS['hot20_collecting_highlights'][] = array(
 			'label' => trim( $atts['label'] ),
 			'value' => trim( $atts['value'] ),
 			'sub'   => trim( $atts['sub'] ),
+			'image' => $img,
 			'icon'  => trim( $atts['icon'] ),
 		);
 	}
