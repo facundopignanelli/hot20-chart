@@ -1,0 +1,185 @@
+.hot20-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hot20-track {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--wp--preset--color--accent-6, rgba(0, 0, 0, 0.14));
+}
+
+.hot20-track:first-child {
+  padding-top: 0.5rem;
+}
+
+.hot20-track:last-child {
+  border-bottom: none;
+  padding-bottom: 0.5rem;
+}
+
+/* Defer off-screen layout/paint while preventing scroll jump */
+.hot20-track:nth-child(n + 4) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.hot20-rank {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--hot20-main);
+  text-align: center;
+  padding-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hot20-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.hot20-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hot20-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--hot20-main);
+}
+
+.hot20-artist {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--hot20-secondary);
+}
+
+.hot20-media-slot {
+  width: 100%;
+}
+
+.hot20-media-facade {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #141414;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.hot20-media-facade[data-provider="spotify"],
+[data-provider="spotify"] .hot20-media-facade {
+  padding: 0.85rem 1.1rem;
+}
+
+.hot20-media-facade:hover {
+  background: #222222;
+  transform: translateY(-1px);
+}
+
+.hot20-media-facade:focus-visible {
+  outline: 3px solid var(--hot20-secondary);
+  outline-offset: 2px;
+}
+
+.hot20-yt-thumb {
+  width: 88px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #27272a;
+}
+
+.hot20-media-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.hot20-media-info strong {
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hot20-media-info span {
+  font-size: 0.8rem;
+  color: #b3b3b3;
+}
+
+.hot20-play-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--hot20-main);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.hot20-media-slot iframe[data-provider="youtube"] {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+}
+
+.hot20-media-slot iframe[data-provider="spotify"] {
+  display: block;
+  width: 100%;
+  height: 152px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.hot20-note {
+  color: var(--wp--preset--color--contrast, #000000);
+}
+
+.hot20-note p {
+  margin: 0 0 0.75rem;
+}
+
+.hot20-note p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .hot20-track {
+    grid-template-columns: 1fr;
+    row-gap: 0.5rem;
+    padding: 1.5rem 0;
+  }
+
+  .hot20-rank {
+    text-align: left;
+    font-size: 1.5rem;
+    padding-top: 0;
+  }
+}
