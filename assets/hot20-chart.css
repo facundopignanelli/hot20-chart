@@ -583,3 +583,139 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   Highlights Bento Grid ([hot20_highlights])
+   ========================================================================== */
+
+.hot20-highlights {
+  --hot20-tint: color-mix(in srgb, var(--hot20-secondary) 20%, #ffffff);
+  --hot20-soft-border: color-mix(in srgb, var(--hot20-main) 20%, transparent);
+  --hot20-divider: rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--hot20-divider);
+  border-radius: 13px;
+  background: #ffffff;
+  color: var(--wp--preset--color--contrast, #000000);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.hot20-highlights *,
+.hot20-highlights *::before,
+.hot20-highlights *::after {
+  box-sizing: border-box;
+}
+
+.hot20-hl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--hot20-divider);
+}
+
+.hot20-hl-card {
+  background: #ffffff;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.hot20-hl-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hot20-main);
+  line-height: 1.2;
+}
+
+.hot20-hl-label svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.hot20-hl-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #000000;
+  overflow-wrap: break-word;
+}
+
+.hot20-hl-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(0, 0, 0, 0.58);
+  overflow-wrap: break-word;
+}
+
+.hot20-hl-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--hot20-soft-border);
+  border-top: 1px solid var(--hot20-divider);
+}
+
+.hot20-hl-stat {
+  background: var(--hot20-tint);
+  padding: 0.7rem 1.15rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.hot20-hl-stat strong {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--hot20-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.hot20-hl-stat span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.68);
+}
+
+@media (max-width: 860px) {
+  .hot20-hl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .hot20-hl-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hot20-hl-card {
+    padding: 0.72rem 0.9rem;
+    gap: 0.14rem;
+  }
+
+  .hot20-hl-value {
+    font-size: 0.96rem;
+  }
+
+  .hot20-hl-sub {
+    font-size: 0.76rem;
+  }
+
+  .hot20-hl-stat {
+    padding: 0.6rem 0.75rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.05rem;
+    text-align: center;
+  }
+}

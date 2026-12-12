@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Facundo's Hot 20 Chart
  * Description: Interactive booklet + YouTube audio player shortcodes ([hot20_chart] and [hot20_track]) for Facundo's Hot 20.
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Facundo Pignanelli
  */
 
@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HOT20_CHART_VERSION', '2.0.1' );
+define( 'HOT20_CHART_VERSION', '2.1.0' );
 
 /**
  * Collect track data while rendering nested [hot20_track] shortcodes.
@@ -369,3 +369,143 @@ function hot20_track_shortcode( $atts, $content = null ) {
 	return '';
 }
 add_shortcode( 'hot20_track', 'hot20_track_shortcode' );
+
+/**
+ * Collect highlight items while rendering nested [hot20_highlight] shortcodes.
+ */
+$GLOBALS['hot20_collecting_highlights'] = null;
+
+/**
+ * Return inline SVG icon for a highlight card.
+ */
+function hot20_highlight_svg( $icon ) {
+	$icon = strtolower( trim( (string) $icon ) );
+	$svgs = array(
+		'fire'         => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2.2c.3 2.4-.9 4.2-2.2 5.6-1.1 1.2-1.8 2.2-1.8 3.7 0 1.1.7 2.1 1.8 2.5-.4-.7-.5-1.5-.1-2.3.4-.8 1.2-1.3 2-1.7-.1 1.3.5 2.4 1.3 3.2.8.8 1.3 1.8 1.3 3 0 2.5-2 4.5-4.6 4.5-2.8 0-5.2-2.1-5.2-5.1 0-2.5 1.3-4.6 3-6.4 1.5-1.6 3.5-3.4 4.5-7z"/></svg>',
+		'single'       => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>',
+		'album'        => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 13.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm0-4.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
+		'artist'       => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm0 2h14v2H5v-2z"/></svg>',
+		'star'         => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>',
+		'award'        => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm-3.5 12.6L7 22l5-2.5L17 22l-1.5-7.4a7.9 7.9 0 0 1-7 0z"/></svg>',
+	);
+	return isset( $svgs[ $icon ] ) ? $svgs[ $icon ] : $svgs['star'];
+}
+
+/**
+ * [hot20_highlights year="2026" main="" secondary="" tracks="4,068" artists="592"] ... [/hot20_highlights]
+ */
+function hot20_highlights_shortcode( $atts, $content = null ) {
+	wp_enqueue_style( 'hot20-chart' );
+
+	$atts = shortcode_atts(
+		array(
+			'year'      => gmdate( 'Y' ),
+			'main'      => '',
+			'secondary' => '',
+			'tracks'    => '',
+			'artists'   => '',
+		),
+		$atts,
+		'hot20_highlights'
+	);
+
+	$year = preg_replace( '/[^0-9]/', '', $atts['year'] );
+	$main = $atts['main'] !== ''
+		? $atts['main']
+		: 'var(--wp--preset--color--custom-hot-' . $year . '-main, var(--wp--preset--color--custom-color-1, #882b6e))';
+	$secondary = $atts['secondary'] !== ''
+		? $atts['secondary']
+		: 'var(--wp--preset--color--custom-hot-' . $year . '-secondary, var(--wp--preset--color--custom-color-2, #d3badb))';
+
+	$style = sprintf(
+		'--hot20-main: %s; --hot20-secondary: %s;',
+		esc_attr( $main ),
+		esc_attr( $secondary )
+	);
+
+	$GLOBALS['hot20_collecting_highlights'] = array();
+	do_shortcode( shortcode_unautop( $content ) );
+	$items = $GLOBALS['hot20_collecting_highlights'];
+	$GLOBALS['hot20_collecting_highlights'] = null;
+
+	if ( empty( $items ) && $atts['tracks'] === '' && $atts['artists'] === '' ) {
+		return '';
+	}
+
+	$cards_html = '';
+	foreach ( $items as $it ) {
+		$sub_html = $it['sub'] !== ''
+			? '<div class="hot20-hl-sub">' . esc_html( $it['sub'] ) . '</div>'
+			: '';
+		$cards_html .= sprintf(
+			'<div class="hot20-hl-card">
+				<div class="hot20-hl-label">%s<span>%s</span></div>
+				<div class="hot20-hl-value">%s</div>
+				%s
+			</div>',
+			hot20_highlight_svg( $it['icon'] ),
+			esc_html( $it['label'] ),
+			esc_html( $it['value'] ),
+			$sub_html
+		);
+	}
+
+	$stats_html = '';
+	$tracks_val = trim( (string) $atts['tracks'] );
+	$artists_val = trim( (string) $atts['artists'] );
+	if ( $tracks_val !== '' || $artists_val !== '' ) {
+		$stat_items = '';
+		if ( $tracks_val !== '' ) {
+			$stat_items .= sprintf(
+				'<div class="hot20-hl-stat"><strong>%s</strong><span>individual tracks</span></div>',
+				esc_html( $tracks_val )
+			);
+		}
+		if ( $artists_val !== '' ) {
+			$stat_items .= sprintf(
+				'<div class="hot20-hl-stat"><strong>%s</strong><span>individual artists</span></div>',
+				esc_html( $artists_val )
+			);
+		}
+		$stats_html = '<div class="hot20-hl-stats">' . $stat_items . '</div>';
+	}
+
+	return sprintf(
+		'<div class="hot20-highlights" style="%s">
+			<div class="hot20-hl-grid">%s</div>
+			%s
+		</div>',
+		$style,
+		$cards_html,
+		$stats_html
+	);
+}
+add_shortcode( 'hot20_highlights', 'hot20_highlights_shortcode' );
+
+/**
+ * [hot20_highlight label="Top Single" value="..." sub="..." icon="single"]
+ */
+function hot20_highlight_shortcode( $atts ) {
+	$atts = shortcode_atts(
+		array(
+			'label' => '',
+			'value' => '',
+			'sub'   => '',
+			'icon'  => 'star',
+		),
+		$atts,
+		'hot20_highlight'
+	);
+
+	if ( is_array( $GLOBALS['hot20_collecting_highlights'] ) ) {
+		$GLOBALS['hot20_collecting_highlights'][] = array(
+			'label' => trim( $atts['label'] ),
+			'value' => trim( $atts['value'] ),
+			'sub'   => trim( $atts['sub'] ),
+			'icon'  => trim( $atts['icon'] ),
+		);
+	}
+
+	return '';
+}
+add_shortcode( 'hot20_highlight', 'hot20_highlight_shortcode' );
